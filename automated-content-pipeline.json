@@ -1,0 +1,407 @@
+{
+  "name": "RssFeedCollector",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Summarize this article.\n\nReturn:\n\n#  Title:{{ $json.title }}\n\n## Published Date: {{ $json.pubDate }}\n \n## Summary: {{ $json.content }}\n \n- Point 1\n- Point 2\n- Point 3\n\n## Why it matters\n\nMaximum 200 words.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        720,
+        -64
+      ],
+      "id": "23332a21-a859-40da-90ac-d593b9634109",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        624,
+        144
+      ],
+      "id": "93ee6a94-525d-48a8-a071-46a6ec25b36e",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "L3jNQGzK7l8ajVJh",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bad73453-5920-420e-aaad-e89ffee740df",
+              "name": "title",
+              "value": "={{ $('GetSportsFeed').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "bd2e665b-6b37-46a9-9f76-8474fa3c4102",
+              "name": "Author",
+              "value": "={{ $('GetSportsFeed').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "2432a6fe-8c2e-45cb-b6bd-11b3721b6703",
+              "name": "content",
+              "value": "={{ $('GetSportsFeed').item.json.contentSnippet }} ",
+              "type": "string"
+            },
+            {
+              "id": "5030e34f-11bf-4a1b-bd0b-9312caabe23e",
+              "name": "pubDate",
+              "value": "={{ $('GetSportsFeed').item.json.pubDate }}",
+              "type": "string"
+            },
+            {
+              "id": "5727b26a-ecb0-44fe-9d33-d0fb26c21931",
+              "name": "Url",
+              "value": "={{ $('GetSportsFeed').item.json.link }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        -64
+      ],
+      "id": "eba736ba-c541-42c4-b9a4-ce92e22db54c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "feedUrl": "https://rss.app/feeds/tVGLf4vPpZ2ks2bs.xml"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        -48
+      ],
+      "id": "0609d87c-f1df-4a90-9503-7b33ec00c274",
+      "name": "GetSportsFeed"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "my_test_id"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        784,
+        144
+      ],
+      "id": "9d9efadd-4a03-459b-92a9-f196ef8dba5c",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "q": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Search_Query__q_', `summary like an short form of news article`, 'string') }}",
+        "location": "=",
+        "additionalFields": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-serpapi.serpApiTool",
+      "typeVersion": 1,
+      "position": [
+        960,
+        128
+      ],
+      "id": "38fc1334-24f0-4d6f-95a7-9807563e4221",
+      "name": "Google search in SerpApi",
+      "credentials": {
+        "serpApi": {
+          "id": "lf46m7s9vq1nZpml",
+          "name": "SerpApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "098ffc4d-f5be-4506-be01-ca5d51a7aa4f",
+              "leftValue": "={{ $json.property_url }}",
+              "rightValue": "={{ $('GetSportsFeed').item.json.link }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        192,
+        -48
+      ],
+      "id": "5743c5e8-86a1-4649-ae30-cb9d71cb566e",
+      "name": "filtersDatabase"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "3b51121d-b351-803c-80d4-000bc5c2d816",
+          "mode": "list",
+          "cachedResultName": "Rss-Feed-Collector",
+          "cachedResultUrl": "https://app.notion.com/p/3b51121db3518039ac37d490573f3d14"
+        },
+        "title": "={{ $('Edit Fields').item.json.title }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "content|rich_text",
+              "textContent": "={{ $('AI Agent').item.json.output }}"
+            },
+            {
+              "key": "published date|date",
+              "date": "={{ $('Edit Fields').item.json.pubDate }}"
+            },
+            {
+              "key": "Url|url",
+              "urlValue": "={{ $('Edit Fields').item.json.Url }}"
+            },
+            {
+              "key": "Author|rich_text",
+              "textContent": "={{ $('Edit Fields').item.json.Author }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        1152,
+        -64
+      ],
+      "id": "9be4b153-43ae-4bc9-942c-cb90e8976e3b",
+      "name": "CreatedatabasePage",
+      "credentials": {
+        "notionApi": {
+          "id": "TrP0tWS0LQWDD3Qs",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "3b51121d-b351-803c-80d4-000bc5c2d816",
+          "mode": "list",
+          "cachedResultName": "Rss-Feed-Collector",
+          "cachedResultUrl": "https://app.notion.com/p/3b51121db3518039ac37d490573f3d14"
+        },
+        "limit": 1,
+        "filterType": "manual",
+        "filters": {
+          "conditions": [
+            {
+              "key": "=Url|url",
+              "condition": "equals",
+              "richTextValue": "={{ $json.link }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        -80,
+        -48
+      ],
+      "id": "c71fa670-5176-4967-9bde-aeb195e1d2c0",
+      "name": "Get many database pages",
+      "alwaysOutputData": true,
+      "credentials": {
+        "notionApi": {
+          "id": "TrP0tWS0LQWDD3Qs",
+          "name": "Notion account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "errorMessage": "A database page already exits for this URL!!"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        400,
+        160
+      ],
+      "id": "fae7f7bb-2c6d-4c1c-969e-a9b7130ce2de",
+      "name": "HnadlError"
+    }
+  ],
+  "pinData": {
+    "AI Agent": [
+      {
+        "json": {
+          "output": "The current search results are for information about Sean McDermott, the former head coach of the Buffalo Bills. The results include articles and news stories about his firing, as well as his statement on the matter. The search results also include information about Josh Allen, the quarterback of the Buffalo Bills, and his comments on Sean McDermott's firing.\n\nThe first result is from Yahoo Sports and includes a summary of the article \"Sean McDermott Firing: In Which Coach Called Out Teams Roster Deficiencies May Have Led To Dismissal\". The article discusses the reasons behind McDermott's firing and how it may have been related to his comments about the team's roster deficiencies.\n\nThe second result is from Google and includes a link to an article from ESPN, which discusses the implications of McDermott's firing on the Buffalo Bills organization. The article also includes information about Josh Allen's reaction to McDermott's departure.\n\nThe third result is from Yahoo Sports and includes a summary of the article \"Josh Allen On Sean McDermott Firing: 'I'm Not Blaming Him'\". The article discusses Josh Allen's comments on Sean McDermott's firing and how he is not holding his former coach accountable for the team's recent struggles.\n\nThe fourth result is from Google and includes a link to an article from NFL.com, which discusses the reaction of fans and players around the league to McDermott's firing. The article also includes information about the potential implications of McDermott's departure on the Buffalo Bills organization.\n\nOverall, the search results provide a range of perspectives and information about Sean McDermott's firing and its implications for the Buffalo Bills organization."
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "CreatedatabasePage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetSportsFeed": {
+      "main": [
+        [
+          {
+            "node": "Get many database pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google search in SerpApi": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filtersDatabase": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HnadlError",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CreatedatabasePage": {
+      "main": [
+        []
+      ]
+    },
+    "Get many database pages": {
+      "main": [
+        [
+          {
+            "node": "filtersDatabase",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ff4fbf7b-392a-4bfb-b6d6-c6b2fae1ba78",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "845a5fc4950390ac89e4a25fbced193ab7577127db7d11ff71dcbfbc37d51cca"
+  },
+  "nodeGroups": [],
+  "id": "o1EBYq8W3iXIw09f",
+  "tags": []
+}
