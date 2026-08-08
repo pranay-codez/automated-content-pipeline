@@ -180,7 +180,7 @@
           "value": "3b51121d-b351-803c-80d4-000bc5c2d816",
           "mode": "list",
           "cachedResultName": "Rss-Feed-Collector",
-          "cachedResultUrl": "https://app.notion.com/p/3b51121db3518039ac37d490573f3d14"
+          "cachedResultUrl": ""
         },
         "title": "={{ $('Edit Fields').item.json.title }}",
         "propertiesUi": {
@@ -229,7 +229,7 @@
           "value": "3b51121d-b351-803c-80d4-000bc5c2d816",
           "mode": "list",
           "cachedResultName": "Rss-Feed-Collector",
-          "cachedResultUrl": "https://app.notion.com/p/3b51121db3518039ac37d490573f3d14"
+          "cachedResultUrl": ""
         },
         "limit": 1,
         "filterType": "manual",
@@ -272,7 +272,7 @@
         160
       ],
       "id": "fae7f7bb-2c6d-4c1c-969e-a9b7130ce2de",
-      "name": "HnadlError"
+      "name": "HandleError"
     }
   ],
   "pinData": {
@@ -365,7 +365,7 @@
         ],
         [
           {
-            "node": "HnadlError",
+            "node": "HandleError",
             "type": "main",
             "index": 0
           }
